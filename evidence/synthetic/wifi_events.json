@@ -1,0 +1,38 @@
+{
+  "schema": "wifi",
+  "timezone": "UTC",
+  "events": [
+    {
+      "event_type": "connected",
+      "timestamp": "2026-03-14T08:40:00Z",
+      "ssid": "LAB-FORENX",
+      "profile": "LAB-FORENX",
+      "authentication": "WPA2-Enterprise",
+      "lab_network_id": "LAB-AP-01"
+    },
+    {
+      "event_type": "disconnected",
+      "timestamp": "2026-03-14T08:45:00Z",
+      "ssid": "LAB-FORENX",
+      "profile": "LAB-FORENX",
+      "authentication": "WPA2-Enterprise",
+      "lab_network_id": "LAB-AP-01"
+    },
+    {
+      "event_type": "connected",
+      "timestamp": "2026-03-14T08:46:00Z",
+      "ssid": "FreeWiFi-Guest",
+      "profile": "FreeWiFi-Guest",
+      "authentication": "Open",
+      "lab_network_id": "LAB-AP-07"
+    },
+    {
+      "event_type": "connected",
+      "timestamp": "2026-03-14T09:00:00Z",
+      "ssid": "LAB-FORENX",
+      "profile": "LAB-FORENX",
+      "authentication": "WPA2-Enterprise",
+      "lab_network_id": "LAB-AP-01"
+    }
+  ]
+}

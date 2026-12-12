@@ -1,0 +1,54 @@
+{
+  "schema": "router",
+  "timezone": "UTC",
+  "timestamp": "2026-03-14T09:10:00Z",
+  "reference": {
+    "system": {
+      "hostname": "lab-router",
+      "remote_admin": "disabled",
+      "firmware": "1.4.2"
+    },
+    "acl": [
+      {
+        "name": "WAN_IN",
+        "action": "deny",
+        "src": "any",
+        "dst_port": 22
+      }
+    ],
+    "nat": [
+      {
+        "name": "web",
+        "external_port": 443,
+        "internal_ip": "10.10.20.10"
+      }
+    ]
+  },
+  "observed": {
+    "system": {
+      "hostname": "lab-router",
+      "remote_admin": "enabled",
+      "firmware": "1.4.2"
+    },
+    "acl": [
+      {
+        "name": "WAN_IN",
+        "action": "permit",
+        "src": "any",
+        "dst_port": 22
+      }
+    ],
+    "nat": [
+      {
+        "name": "web",
+        "external_port": 443,
+        "internal_ip": "10.10.20.10"
+      },
+      {
+        "name": "lab-remote",
+        "external_port": 8443,
+        "internal_ip": "10.10.20.15"
+      }
+    ]
+  }
+}

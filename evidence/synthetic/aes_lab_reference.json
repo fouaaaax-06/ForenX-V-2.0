@@ -1,0 +1,34 @@
+{
+  "schema": "aes",
+  "timezone": "UTC",
+  "candidates": [
+    {
+      "candidate_id": "CAND-LAB-001",
+      "key": "00112233445566778899aabbccddeeff",
+      "key_encoding": "hex",
+      "iv": "0f0e0d0c0b0a09080706050403020100",
+      "iv_encoding": "hex",
+      "mode": "CBC",
+      "padding": "PKCS7",
+      "plaintext": "ForenX synthetic laboratory reference - case FX-LAB-001",
+      "plaintext_encoding": "utf8",
+      "ciphertext": "558622723af1dca1f61c135665c4372de4d136e344771cdda0b25ae1cb6a10476d45cf4252c6e7549a3193ed388992d035085c95a1f3a5906b405863f6caa59a",
+      "ciphertext_encoding": "hex",
+      "timestamp": "2026-03-14T09:15:00Z"
+    },
+    {
+      "candidate_id": "CAND-LAB-002",
+      "key": "fffeeeddccbbaa998877665544332211",
+      "key_encoding": "hex",
+      "iv": "0f0e0d0c0b0a09080706050403020100",
+      "iv_encoding": "hex",
+      "mode": "CBC",
+      "padding": "PKCS7",
+      "plaintext": "ForenX synthetic laboratory reference - case FX-LAB-001",
+      "plaintext_encoding": "utf8",
+      "ciphertext": "558622723af1dca1f61c135665c4372de4d136e344771cdda0b25ae1cb6a10476d45cf4252c6e7549a3193ed388992d035085c95a1f3a5906b405863f6caa59a",
+      "ciphertext_encoding": "hex",
+      "timestamp": "2026-03-14T09:16:00Z"
+    }
+  ]
+}

@@ -1,0 +1,48 @@
+{
+  "schema": "firewall",
+  "timezone": "UTC",
+  "logs": [
+    {
+      "timestamp": "2026-03-14T09:02:45Z",
+      "src_ip": "10.10.20.15",
+      "dst_ip": "203.0.113.45",
+      "dst_port": 4444,
+      "protocol": "TCP",
+      "action": "allow",
+      "bytes_out": 9182734,
+      "user": "LAB\\analyst",
+      "rule": "LAB-OUT-ALLOW"
+    },
+    {
+      "timestamp": "2026-03-14T09:03:35Z",
+      "src_ip": "10.10.20.15",
+      "dst_ip": "203.0.113.99",
+      "dst_port": 443,
+      "protocol": "TCP",
+      "action": "allow",
+      "bytes_out": 41230,
+      "user": "LAB\\analyst",
+      "rule": "LAB-OUT-ALLOW"
+    },
+    {
+      "timestamp": "2026-03-14T09:06:00Z",
+      "src_ip": "198.51.100.77",
+      "dst_ip": "10.10.20.15",
+      "dst_port": 3389,
+      "protocol": "TCP",
+      "action": "deny",
+      "bytes_out": 0,
+      "rule": "WAN-IN-DENY"
+    },
+    {
+      "timestamp": "2026-03-14T09:07:00Z",
+      "src_ip": "10.10.20.15",
+      "dst_ip": "192.0.2.50",
+      "dst_port": 53,
+      "protocol": "UDP",
+      "action": "allow",
+      "bytes_out": 512,
+      "rule": "DNS-ALLOW"
+    }
+  ]
+}
