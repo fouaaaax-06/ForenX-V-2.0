@@ -1,0 +1,138 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block page_title %}Operations dashboard{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h2>Operations dashboard</h2>
+    <p>Live counts from the laboratory database. No synthetic or placeholder statistics are displayed.</p>
+  </div>
+  <div class="flex">
+    <a class="btn" href="/investigations"><i data-lucide="folder-search"></i> All investigations</a>
+    <a class="btn btn-primary" href="/investigations?new=1"><i data-lucide="plus"></i> New investigation</a>
+  </div>
+</div>
+
+<div class="stat-grid">
+  <div class="stat">
+    <div class="label">Investigations</div>
+    <div class="value">{{ overview.stats.total_investigations }}</div>
+    <div class="hint">{{ overview.stats.active_investigations }} active · {{ overview.stats.closed_investigations }} closed</div>
+  </div>
+  <div class="stat amber">
+    <div class="label">High-risk cases</div>
+    <div class="value">{{ overview.stats.high_risk_investigations }}</div>
+    <div class="hint">High or critical severity / threat level</div>
+  </div>
+  <div class="stat blue">
+    <div class="label">Evidence sources</div>
+    <div class="value">{{ overview.stats.total_evidence }}</div>
+    <div class="hint">{{ overview.stats.verified_evidence }} verified · {{ overview.stats.unverified_evidence }} unverified</div>
+  </div>
+  <div class="stat green">
+    <div class="label">Artifacts</div>
+    <div class="value">{{ overview.stats.total_artifacts }}</div>
+    <div class="hint">Normalized across all evidence</div>
+  </div>
+  <div class="stat">
+    <div class="label">Findings</div>
+    <div class="value">{{ overview.stats.total_findings }}</div>
+    <div class="hint">{{ overview.stats.open_findings }} open · {{ overview.stats.high_risk_findings }} high risk</div>
+  </div>
+  <div class="stat purple">
+    <div class="label">Hypotheses</div>
+    <div class="value">{{ overview.stats.total_hypotheses }}</div>
+    <div class="hint">Competing explanations recorded</div>
+  </div>
+  <div class="stat amber">
+    <div class="label">Synthetic evidence</div>
+    <div class="value">{{ overview.stats.synthetic_evidence }}</div>
+    <div class="hint">Explicitly labelled laboratory data</div>
+  </div>
+  <div class="stat green">
+    <div class="label">Integrity</div>
+    <div class="value">{{ overview.stats.verified_evidence }}<span style="font-size:16px;color:var(--text-muted)">/{{ overview.stats.total_evidence }}</span></div>
+    <div class="hint">Sources with verified SHA-256</div>
+  </div>
+</div>
+
+<div class="section-title"><h3>Threat and evidence distribution</h3></div>
+<div class="chart-grid">
+  <div class="card">
+    <div class="card-header"><h3>Artifact activity — last 14 days</h3><span class="sub">UTC</span></div>
+    <div class="card-body"><div class="chart-box"><canvas id="chartActivity"></canvas></div></div>
+  </div>
+  <div class="card">
+    <div class="card-header"><h3>Threat score distribution</h3><span class="sub">All cases</span></div>
+    <div class="card-body"><div class="chart-box"><canvas id="chartThreat"></canvas></div></div>
+  </div>
+</div>
+
+<div class="grid-2 mt-16">
+  <div class="card">
+    <div class="card-header"><h3>Findings by severity</h3></div>
+    <div class="card-body"><div class="chart-box sm"><canvas id="chartFindings"></canvas></div></div>
+  </div>
+  <div class="card">
+    <div class="card-header"><h3>Artifacts by source category</h3></div>
+    <div class="card-body"><div class="chart-box sm"><canvas id="chartArtifacts"></canvas></div></div>
+  </div>
+</div>
+
+<div class="grid-2 mt-16">
+  <div class="card">
+    <div class="card-header">
+      <h3>Recent investigations</h3>
+      <a class="btn btn-sm" href="/investigations">View all</a>
+    </div>
+    <div class="table-wrap" style="border:0;border-radius:0">
+      <table class="data">
+        <thead><tr><th>Case</th><th>Name</th><th>Status</th><th>Threat</th><th>Updated</th></tr></thead>
+        <tbody>
+        {% for item in overview.recent_investigations %}
+          <tr>
+            <td><a class="mono" href="/investigations/{{ item.case_id }}">{{ item.case_id }}</a></td>
+            <td class="truncate" style="max-width:220px">{{ item.name }}</td>
+            <td>{{ item.status }}</td>
+            <td><span class="score-mini {{ 'high' if item.threat_score and item.threat_score >= 60 else ('medium' if item.threat_score and item.threat_score >= 40 else 'low') }}">{{ item.threat_score if item.threat_score is not none else '—' }}</span></td>
+            <td class="muted">{{ item.updated_at[:16].replace('T',' ') if item.updated_at else '—' }}</td>
+          </tr>
+        {% else %}
+          <tr><td colspan="5" class="table-empty">No investigations yet. Create the first case to begin.</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><h3>Recent activity</h3><span class="sub">Audit trail</span></div>
+    <div class="card-body">
+      <div class="activity-list">
+        {% for log in overview.recent_activity %}
+        <div class="activity-item">
+          <div class="activity-dot"></div>
+          <div class="grow">
+            <div class="action">{{ log.action }}</div>
+            <div class="meta">{{ log.username }} · {{ log.target_type }}{% if log.target_id %} {{ log.target_id }}{% endif %} · {{ log.timestamp[:16].replace('T',' ') if log.timestamp else '' }}</div>
+          </div>
+        </div>
+        {% else %}
+        <div class="empty-state"><i data-lucide="scroll-text"></i><h4>No activity recorded</h4><p>Audit entries appear after sign-in and case actions.</p></div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="note mt-16">
+  <strong>Interpretation policy.</strong> Threat scores aggregate indicators and uncertainty. They are not proof of compromise.
+  Corroborate every finding with independent evidence before drawing a conclusion.
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/vendor/chart.umd.min.js"></script>
+<script src="/static/js/dashboard.js"></script>
+{% endblock %}

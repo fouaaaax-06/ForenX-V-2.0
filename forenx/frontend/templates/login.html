@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Sign in · {{ app_name }}</title>
+  <link rel="stylesheet" href="/static/css/app.css">
+</head>
+<body data-csrf="{{ csrf_token }}" data-next="{{ next_url }}">
+<div class="login-page">
+  <section class="login-brand">
+    <div class="big">Foren<span>X</span></div>
+    <div class="tag">{{ tagline }}</div>
+    <p class="desc">
+      A modular digital forensics and incident investigation workspace. Correlate disk,
+      memory, browser, Wi-Fi, router, firewall and AES laboratory evidence with an
+      explainable, tamper-evident analysis pipeline.
+    </p>
+    <div class="points">
+      <div class="point"><i data-lucide="fingerprint"></i><span>SHA-256 evidence integrity and hash-chained custody</span></div>
+      <div class="point"><i data-lucide="workflow"></i><span>Seven-stage pipeline with provenance-preserving normalization</span></div>
+      <div class="point"><i data-lucide="shield-alert"></i><span>Detection rules that explain evidence instead of asserting verdicts</span></div>
+      <div class="point"><i data-lucide="file-text"></i><span>PDF, HTML, JSON and CSV forensic reports</span></div>
+    </div>
+  </section>
+
+  <section class="login-form-wrap">
+    <div class="login-card">
+      <h2>Investigator sign in</h2>
+      <p class="sub">Access is logged. Use your laboratory account.</p>
+      <div class="login-error error-box" id="loginError"></div>
+      <form id="loginForm" autocomplete="on">
+        <div class="field">
+          <label for="username">Username</label>
+          <input type="text" id="username" name="username" autocomplete="username" required autofocus>
+        </div>
+        <div class="field">
+          <label for="password">Password</label>
+          <input type="password" id="password" name="password" autocomplete="current-password" required>
+        </div>
+        <div class="form-actions" style="justify-content:stretch">
+          <button type="submit" class="btn btn-primary w-100" id="loginSubmit">
+            <i data-lucide="log-in"></i><span>Sign in</span>
+          </button>
+        </div>
+      </form>
+
+      <div class="demo-box">
+        <strong>Demonstration accounts</strong><br>
+        Administrator: <code>admin</code> / <code>ForenX-Admin-2026</code><br>
+        Investigator: <code>investigator</code> / <code>ForenX-Investigator-2026</code><br>
+        Reviewer (read-only): <code>reviewer</code> / <code>ForenX-Reviewer-2026</code>
+        <div class="mt-8 dim">Change these passwords before any real deployment.</div>
+      </div>
+      <div class="login-foot">
+        Synthetic laboratory environment. No real credentials are requested or recovered.
+      </div>
+    </div>
+  </section>
+</div>
+<script src="/static/vendor/lucide.min.js"></script>
+<script src="/static/js/api.js"></script>
+<script src="/static/js/login.js"></script>
+</body>
+</html>

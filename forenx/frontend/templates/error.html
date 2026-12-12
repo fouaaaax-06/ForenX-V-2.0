@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>{{ error_title or "Error" }} · {{ app_name }}</title>
+  <link rel="stylesheet" href="/static/css/app.css">
+</head>
+<body data-csrf="{{ csrf_token }}">
+<div class="app-shell">
+  <div class="main">
+    <main class="content" style="display:grid;place-items:center;min-height:100vh">
+      <div class="card" style="max-width:560px;width:100%">
+        <div class="card-body" style="text-align:center;padding:44px 30px">
+          <div style="font-size:64px;font-weight:800;letter-spacing:-.05em;color:var(--accent);line-height:1">{{ status_code or 500 }}</div>
+          <h2 style="margin-top:14px">{{ error_title or "Something went wrong" }}</h2>
+          <p class="muted" style="margin-top:10px">{{ error_message or "The request could not be completed." }}</p>
+          <div class="flex" style="justify-content:center;margin-top:24px">
+            <a class="btn" href="/dashboard"><i data-lucide="layout-dashboard"></i> Dashboard</a>
+            <a class="btn btn-primary" href="/investigations"><i data-lucide="folder-search"></i> Investigations</a>
+          </div>
+          <div class="dim mt-16" style="font-size:11px">{{ app_name }} v{{ version }} · {{ tagline }}</div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+<script src="/static/vendor/lucide.min.js"></script>
+<script src="/static/js/api.js"></script>
+<script src="/static/js/app.js"></script>
+</body>
+</html>

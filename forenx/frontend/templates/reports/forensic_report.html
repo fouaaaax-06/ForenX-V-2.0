@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ForenX Forensic Report — {{ result.investigation.case_id }}</title>
+<style>
+  :root { --accent:#C8102E; --dark:#12141A; --grey:#5B6270; --line:#D5D8DE; --light:#F4F5F7; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: "Segoe UI", Arial, sans-serif; color:var(--dark); background:#fff; font-size:12px; line-height:1.55; }
+  .page { max-width: 210mm; margin: 0 auto; padding: 18mm 16mm 22mm; }
+  .cover { min-height: 240mm; display:flex; flex-direction:column; justify-content:center; border-top: 6px solid var(--accent); }
+  .brand { font-size: 64px; font-weight: 800; color: var(--accent); letter-spacing: -2px; line-height:1; }
+  .tagline { font-style: italic; color: var(--grey); font-size: 16px; margin: 6px 0 26px; }
+  h1.report-title { font-size: 25px; margin: 0 0 18px; }
+  h2 { font-size: 16px; color: var(--accent); border-bottom: 1px solid var(--line); padding-bottom: 4px; margin: 30px 0 10px; }
+  h3 { font-size: 13px; margin: 16px 0 6px; }
+  p { margin: 5px 0; }
+  table { width: 100%; border-collapse: collapse; margin: 8px 0 12px; font-size: 10.5px; }
+  th { background: var(--dark); color: #fff; text-align: left; padding: 5px 6px; font-weight: 600; }
+  td { border: 1px solid var(--line); padding: 5px 6px; vertical-align: top; }
+  tr:nth-child(even) td { background: var(--light); }
+  .kv td:first-child { width: 34%; font-weight: 600; }
+  .muted { color: var(--grey); }
+  .badge { display:inline-block; padding: 1px 6px; border-radius: 3px; font-size: 9px; font-weight: 700; text-transform: uppercase; color:#fff; }
+  .critical { background:#7F1D1D; } .high { background:#B91C1C; } .medium { background:#B45309; }
+  .low { background:#047857; } .informational { background:#475569; }
+  .notice { background: #FFF7ED; border-left: 4px solid #B45309; padding: 10px 12px; margin: 12px 0; font-size: 11px; }
+  .disclaimer { background: var(--light); border-left: 4px solid var(--accent); padding: 10px 12px; margin: 12px 0; font-size: 11px; }
+  .mono { font-family: Consolas, "Courier New", monospace; font-size: 9.5px; word-break: break-all; }
+  .finding { border: 1px solid var(--line); border-left: 4px solid var(--accent); padding: 9px 12px; margin: 10px 0; page-break-inside: avoid; }
+  .finding h3 { margin-top: 0; }
+  .grid2 { display:grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .score { font-size: 34px; font-weight: 800; color: var(--accent); }
+  .footer { margin-top: 30px; border-top: 1px solid var(--line); padding-top: 8px; font-size: 9.5px; color: var(--grey); }
+  ul { margin: 4px 0 8px 18px; padding: 0; }
+  @media print {
+    .page { padding: 10mm; max-width: none; }
+    .cover { page-break-after: always; min-height: 250mm; }
+    h2 { page-break-after: avoid; }
+    table { page-break-inside: auto; }
+    tr { page-break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <section class="cover">
+    <div class="brand">ForenX</div>
+    <div class="tagline">Every trace tells a story.</div>
+    <h1 class="report-title">Digital Forensics &amp; Incident Investigation Report</h1>
+    <table class="kv">
+      <tr><td>Case ID</td><td>{{ result.investigation.case_id }}</td></tr>
+      <tr><td>Case name</td><td>{{ result.investigation.name }}</td></tr>
+      <tr><td>Investigator</td><td>{{ result.investigation.investigator or generated_by }}</td></tr>
+      <tr><td>Incident type</td><td>{{ result.investigation.incident_type }}</td></tr>
+      <tr><td>Incident date</td><td>{{ result.investigation.incident_date or "Not recorded" }}</td></tr>
+      <tr><td>Report generated</td><td>{{ result.generated_at or "—" }}</td></tr>
+      <tr><td>Status</td><td>{{ result.investigation.status }}</td></tr>
+      <tr><td>Threat score</td><td>{{ result.threat_score.score }} / 100 — {{ result.threat_score.level|upper }}</td></tr>
+      <tr><td>Evidence sources</td><td>{{ result.summary.evidence_count }}</td></tr>
+      <tr><td>Classification</td><td>CONFIDENTIAL — ACADEMIC LABORATORY USE</td></tr>
+    </table>
+    {% if result.evidence_integrity | selectattr("synthetic") | list %}
+    <div class="notice"><strong>SYNTHETIC DATASET NOTICE.</strong> This report includes evidence labelled as synthetic laboratory data. It must not be represented as a real incident or real forensic evidence.</div>
+    {% endif %}
+    <div class="disclaimer">This report is an investigative aid. Detection findings and threat scores are not proof of compromise. AES validation was performed only against artificial laboratory reference data.</div>
+  </section>
+
+  <h2>1. Investigation Context</h2>
+  <p>{{ result.investigation.description or "No case description was recorded." }}</p>
+  <table class="kv">
+    <tr><td>Case ID</td><td>{{ result.investigation.case_id }}</td></tr>
+    <tr><td>Severity</td><td>{{ result.investigation.severity }}</td></tr>
+    <tr><td>Status</td><td>{{ result.investigation.status }}</td></tr>
+    <tr><td>Conclusion</td><td>{{ result.investigation.conclusion or "Not recorded" }}</td></tr>
+  </table>
+  {% if result.investigation.notes %}<h3>Case notes</h3><p>{{ result.investigation.notes }}</p>{% endif %}
+
+  <h2>2. Objectives</h2>
+  <ul>
+    <li>Preserve evidence integrity and document chain of custody for every source.</li>
+    <li>Normalize multi-source artifacts with original values and provenance retained.</li>
+    <li>Correlate disk, memory, browser, Wi-Fi, router, firewall and AES laboratory evidence.</li>
+    <li>Detect and explain suspicious activity without overstating available evidence.</li>
+    <li>Produce an explainable threat assessment, timeline, correlation matrix and hypotheses.</li>
+    <li>Document limitations and recommended next steps.</li>
+  </ul>
+
+  <h2>3. Evidence Inventory</h2>
+  <table>
+    <thead><tr><th>Evidence ID</th><th>File</th><th>Category</th><th>Hash status</th><th>Analysis</th><th>Synthetic</th></tr></thead>
+    <tbody>
+    {% for item in result.evidence_integrity %}
+      <tr>
+        <td>{{ item.evidence_id }}</td><td>{{ item.filename }}</td><td>{{ item.source_category }}</td>
+        <td>{{ item.hash_status }}</td><td>{{ item.analysis_state }}</td><td>{{ "YES" if item.synthetic else "no" }}</td>
+      </tr>
+    {% else %}<tr><td colspan="6" class="muted">No evidence imported.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+
+  <h2>4. Chain of Custody</h2>
+  <table>
+    <thead><tr><th>#</th><th>Timestamp</th><th>Actor</th><th>Action</th><th>Evidence</th><th>Record hash</th></tr></thead>
+    <tbody>
+    {% for record in custody[:200] %}
+      <tr><td>{{ record.seq }}</td><td>{{ record.timestamp }}</td><td>{{ record.actor }}</td>
+          <td>{{ record.action }}</td><td>{{ record.evidence_id or "—" }}</td>
+          <td class="mono">{{ (record.record_hash or "")[:20] }}…</td></tr>
+    {% else %}<tr><td colspan="6" class="muted">No custody records.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+  <p class="muted">Each record hash covers the previous hash and the record payload. Tampering invalidates the chain.</p>
+
+  <h2>5. Integrity Verification</h2>
+  <table>
+    <thead><tr><th>Evidence</th><th>SHA-256</th><th>Reference</th><th>Status</th></tr></thead>
+    <tbody>
+    {% for item in result.evidence_integrity %}
+      <tr><td>{{ item.evidence_id }}</td><td class="mono">{{ item.sha256 }}</td>
+          <td class="mono">{{ item.reference_sha256 or "not supplied" }}</td><td>{{ item.hash_status }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+
+  <h2>6. Methodology</h2>
+  <table>
+    <thead><tr><th>Stage</th><th>Description</th></tr></thead>
+    <tbody>
+      <tr><td>Input validation</td><td>Pydantic validation of imported evidence; malformed input rejected.</td></tr>
+      <tr><td>Schema mapping</td><td>Adapters for canonical ForenX, Volatility 3, Autopsy/TSK, browser, Wi-Fi, router, firewall and AES.</td></tr>
+      <tr><td>Normalization</td><td>UTC timestamps, paths, IPs, domains and process fields normalized; originals preserved.</td></tr>
+      <tr><td>Artifact extraction</td><td>Modular analyzers enrich artifacts and record suspicion reasons.</td></tr>
+      <tr><td>Artifact linking</td><td>NetworkX graph from PID/PPID, paths, hashes, domains, downloads, Wi-Fi and router evidence.</td></tr>
+      <tr><td>Detection</td><td>Configurable rule engine with explanations, confidence and recommended steps.</td></tr>
+      <tr><td>Threat scoring</td><td>Explainable weighted score with uncertainty penalty and limitations.</td></tr>
+      <tr><td>Result builder</td><td>Persists artifacts, relationships, findings, timeline, matrix and AES results.</td></tr>
+    </tbody>
+  </table>
+
+  <h2>7. Tools and Versions</h2>
+  <table>
+    <thead><tr><th>Component</th><th>Version / role</th></tr></thead>
+    <tbody>
+      <tr><td>ForenX</td><td>1.0.0</td></tr>
+      <tr><td>Python</td><td>3.12+ (runtime: 3.15 in this laboratory)</td></tr>
+      <tr><td>FastAPI / SQLAlchemy / Pydantic</td><td>REST API, ORM, schema validation</td></tr>
+      <tr><td>NetworkX</td><td>Artifact relationship graph</td></tr>
+      <tr><td>cryptography</td><td>Controlled AES-128/192/256 laboratory validation</td></tr>
+      <tr><td>ReportLab / Jinja2</td><td>PDF and HTML report rendering</td></tr>
+      <tr><td>Autopsy / The Sleuth Kit</td><td>Prepared-output import adapter; disk images are analyzed externally</td></tr>
+      <tr><td>Volatility 3</td><td>Optional offline Windows memory analysis using pslist/netscan</td></tr>
+    </tbody>
+  </table>
+
+  <h2>8. Observations</h2>
+  <p>
+    {{ result.summary.artifact_count }} artifacts were extracted from {{ result.summary.evidence_count }} evidence source(s).
+    {{ result.summary.relationship_count }} evidence-supported relationships and {{ result.summary.finding_count }} detection findings were recorded.
+    The explainable threat score is {{ result.threat_score.score }}/100 ({{ result.threat_score.level|upper }}).
+  </p>
+  {% if result.findings %}
+  <table>
+    <thead><tr><th>Rule</th><th>Finding</th><th>Severity</th><th>Confidence</th></tr></thead>
+    <tbody>
+    {% for finding in result.findings %}
+      <tr><td>{{ finding.rule_key }}</td><td>{{ finding.rule_name }}</td>
+          <td><span class="badge {{ finding.severity }}">{{ finding.severity }}</span></td>
+          <td>{{ "%.2f"|format(finding.confidence) }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% endif %}
+
+  <h2>9. Artifact Analysis</h2>
+  <table>
+    <thead><tr><th>Artifact type</th><th>Count</th></tr></thead>
+    <tbody>
+    {% for key, value in result.summary.artifacts_by_type.items() %}
+      <tr><td>{{ key }}</td><td>{{ value }}</td></tr>
+    {% else %}<tr><td colspan="2" class="muted">No artifacts.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+  {% set suspicious = result.artifacts | selectattr("is_suspicious") | list %}
+  {% if suspicious %}
+  <h3>Suspicious artifacts (indicators, not conclusions)</h3>
+  <table>
+    <thead><tr><th>Time (UTC)</th><th>Type</th><th>Process / file / endpoint</th><th>Indicators</th></tr></thead>
+    <tbody>
+    {% for item in suspicious[:40] %}
+      <tr><td>{{ item.timestamp or "—" }}</td><td>{{ item.artifact_type }}</td>
+          <td>{{ item.process_name or item.file_path or item.ip_address or "—" }}</td>
+          <td>{{ (item.suspicion_reasons or [])[:3] | join("; ") }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% endif %}
+
+  <h2>10. Timeline</h2>
+  {% set selected = result.timeline | selectattr("selected_for_report") | list %}
+  {% set events = result.timeline if options.include_full_timeline else (selected or result.timeline) %}
+  <table>
+    <thead><tr><th>Time (UTC)</th><th>Source</th><th>Severity</th><th>Event</th><th>Conf.</th></tr></thead>
+    <tbody>
+    {% for event in events[:300] %}
+      <tr><td>{{ event.event_time or "—" }}</td><td>{{ event.source_category }}</td>
+          <td><span class="badge {{ event.severity }}">{{ event.severity }}</span></td>
+          <td>{{ event.title }}</td><td>{{ "%.2f"|format(event.confidence) }}</td></tr>
+    {% else %}<tr><td colspan="5" class="muted">No timeline events.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+  <p class="muted">{{ events|length }} event(s) shown. Selected report events: {{ selected|length }}. Normalized timestamps are UTC; original values are retained.</p>
+
+  <h2>11. Correlation Matrix</h2>
+  <table>
+    <thead><tr><th>Time (UTC)</th><th>Event</th><th>Process</th><th>Detection</th><th>Conf.</th></tr></thead>
+    <tbody>
+    {% for row in result.correlation_matrix[:60] %}
+      <tr><td>{{ row.timestamp or "—" }}</td><td>{{ row.event }}</td><td>{{ row.process or "—" }}</td>
+          <td>{{ row.detection or "—" }}</td><td>{{ "%.2f"|format(row.confidence) }}</td></tr>
+    {% else %}<tr><td colspan="5" class="muted">No matrix rows.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+
+  <h2>12. AES Laboratory Validation</h2>
+  <table>
+    <thead><tr><th>Candidate</th><th>Key</th><th>Mode</th><th>Result</th><th>Masked key</th><th>Fingerprint</th></tr></thead>
+    <tbody>
+    {% for item in result.aes_validations %}
+      <tr><td>{{ item.candidate_id }}</td><td>{{ item.key_length }}-bit</td><td>{{ item.mode }}</td>
+          <td>{{ item.validation_result }}</td><td class="mono">{{ item.masked_key }}</td>
+          <td class="mono">{{ item.key_fingerprint }}</td></tr>
+    {% else %}<tr><td colspan="6" class="muted">No AES validation recorded.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+  <p class="muted">Candidate keys are masked everywhere. Validation requires exact reproduction of laboratory plaintext/ciphertext.</p>
+
+  <h2>13. Detection Findings</h2>
+  {% for finding in result.findings %}
+    <div class="finding">
+      <h3>{{ finding.rule_key }} — {{ finding.rule_name }} <span class="badge {{ finding.severity }}">{{ finding.severity }}</span></h3>
+      <p class="muted">Confidence {{ "%.2f"|format(finding.confidence) }} · Status {{ finding.status }}</p>
+      <p>{{ finding.explanation }}</p>
+      <p class="muted"><strong>Recommended steps:</strong> {{ finding.recommendation }}</p>
+    </div>
+  {% else %}<p class="muted">No detection findings.</p>{% endfor %}
+
+  <h2>14. Hypotheses</h2>
+  <table>
+    <thead><tr><th>ID</th><th>Hypothesis</th><th>Status</th><th>Conf.</th><th>Notes</th></tr></thead>
+    <tbody>
+    {% for item in result.hypotheses %}
+      <tr><td>{{ item.hypothesis_id }}</td><td>{{ item.description }}</td><td>{{ item.status }}</td>
+          <td>{{ "%.2f"|format(item.confidence) }}</td><td>{{ item.notes }}</td></tr>
+    {% else %}<tr><td colspan="5" class="muted">No hypotheses recorded. At least two competing explanations are recommended.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+
+  <h2>15. Threat Assessment</h2>
+  <div class="grid2">
+    <div>
+      <div class="score">{{ result.threat_score.score }}<span style="font-size:14px;color:var(--grey)"> / 100</span></div>
+      <p><span class="badge {{ result.threat_score.level }}">{{ result.threat_score.level }}</span> · Confidence {{ "%.2f"|format(result.threat_score.confidence) }}</p>
+    </div>
+    <div>
+      <p class="muted">The score aggregates artifact suspicion, rule severity, source diversity, correlation strength, network evidence and integrity, minus uncertainty.</p>
+    </div>
+  </div>
+  <table>
+    <thead><tr><th>Factor</th><th>Weight</th><th>Raw</th><th>Points</th><th>Explanation</th></tr></thead>
+    <tbody>
+    {% for factor in result.threat_score.factors %}
+      <tr><td>{{ factor.label }}</td><td>{{ "%.2f"|format(factor.weight) }}</td><td>{{ "%.3f"|format(factor.raw) }}</td>
+          <td>{{ "%+.2f"|format(factor.contribution) }}</td><td>{{ factor.explanation }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% if result.threat_score.positive_evidence %}
+  <h3>Positive evidence</h3>
+  <ul>{% for item in result.threat_score.positive_evidence %}<li>{{ item.text }}</li>{% endfor %}</ul>
+  {% endif %}
+  {% if result.threat_score.negative_evidence %}
+  <h3>Negative / contradictory evidence</h3>
+  <ul>{% for item in result.threat_score.negative_evidence %}<li>{{ item.text }}</li>{% endfor %}</ul>
+  {% endif %}
+
+  <h2>16. Conclusion</h2>
+  <p>{{ options.conclusion or result.investigation.conclusion or "No final conclusion has been recorded. Findings require independent corroboration." }}</p>
+
+  <h2>17. Limitations</h2>
+  <ul>{% for item in result.limitations %}<li>{{ item }}</li>{% else %}<li>No limitations recorded; review is advised.</li>{% endfor %}</ul>
+
+  <h2>18. Recommendations</h2>
+  <ul>
+  {% for item in result.recommendations %}<li>{{ item.text }} <span class="muted">({{ item.source }})</span></li>{% else %}<li>No recommendations recorded.</li>{% endfor %}
+  {% if options.recommendations %}<li>{{ options.recommendations }} <span class="muted">(investigator)</span></li>{% endif %}
+  </ul>
+
+  <h2>19. Technical Annexes</h2>
+  <h3>A. Full evidence hashes</h3>
+  {% for item in result.evidence_integrity %}
+    <p><strong>{{ item.evidence_id }}</strong> — {{ item.filename }}<br>
+    <span class="mono">SHA-256: {{ item.sha256 }}</span><br>
+    <span class="mono">Reference: {{ item.reference_sha256 or "not supplied" }}</span></p>
+  {% endfor %}
+  <h3>B. Chain-of-custody head</h3>
+  {% if custody %}
+    <p>Records: {{ custody|length }} · Head hash: <span class="mono">{{ custody[-1].record_hash }}</span></p>
+  {% else %}<p class="muted">No custody records.</p>{% endif %}
+  <h3>C. Pipeline execution</h3>
+  {% if run %}
+    <p>Run {{ run.run_id }} · {{ run.status }} · triggered by {{ run.triggered_by }} · {{ run.duration_ms }} ms</p>
+    <ul>{% for stage in run.stages %}<li>{{ stage.stage }} — {{ stage.duration_ms }} ms</li>{% endfor %}</ul>
+  {% else %}<p class="muted">No run metadata.</p>{% endif %}
+  <h3>D. Scoring weights</h3>
+  <ul>{% for key, value in result.threat_score.weights.items() %}<li>{{ key }}: {{ value }}</li>{% endfor %}</ul>
+
+  <div class="footer">
+    End of report. ForenX — Every trace tells a story. Generated for academic laboratory use.
+    Findings require independent corroboration. No secrets are included; candidate keys are masked.
+  </div>
+</div>
+</body>
+</html>

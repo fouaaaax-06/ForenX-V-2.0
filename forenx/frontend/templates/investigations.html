@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}Investigations{% endblock %}
+{% block page_title %}Investigations{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h2>Investigations</h2>
+    <p>Every case is isolated by case ID. Evidence, artifacts, findings and custody records never cross case boundaries.</p>
+  </div>
+  <button class="btn btn-primary" id="newCaseBtn"><i data-lucide="plus"></i> New investigation</button>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <div class="toolbar grow">
+      <div class="field">
+        <label for="caseSearch">Search</label>
+        <input type="search" id="caseSearch" placeholder="Case ID, name or description">
+      </div>
+      <div class="field">
+        <label for="caseStatus">Status</label>
+        <select id="caseStatus">
+          <option value="">All statuses</option>
+          <option value="created">Created</option>
+          <option value="evidence_imported">Evidence imported</option>
+          <option value="analysis_in_progress">Analysis in progress</option>
+          <option value="correlation_completed">Correlation completed</option>
+          <option value="report_generated">Report generated</option>
+          <option value="closed">Closed</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="caseSeverity">Severity</label>
+        <select id="caseSeverity">
+          <option value="">All severities</option>
+          <option value="critical">Critical</option>
+          <option value="high">High</option>
+          <option value="medium">Medium</option>
+          <option value="low">Low</option>
+          <option value="informational">Informational</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="caseArchived">Archive</label>
+        <select id="caseArchived">
+          <option value="false">Active only</option>
+          <option value="true">Archived only</option>
+          <option value="">Include archived</option>
+        </select>
+      </div>
+    </div>
+  </div>
+  <div class="table-wrap" style="border:0;border-radius:0">
+    <table class="data">
+      <thead>
+        <tr>
+          <th>Case ID</th><th>Name</th><th>Investigator</th><th>Status</th><th>Severity</th>
+          <th class="num">Evidence</th><th class="num">Artifacts</th><th class="num">Findings</th><th>Threat</th><th>Updated</th>
+        </tr>
+      </thead>
+      <tbody id="casesBody">
+        <tr><td colspan="10" class="loading-row"><span class="spinner"></span> Loading investigations…</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="pagination" id="casesPagination"></div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/investigations.js"></script>
+{% endblock %}

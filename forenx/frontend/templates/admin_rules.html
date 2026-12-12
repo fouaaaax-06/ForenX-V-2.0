@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Detection rules{% endblock %}
+{% block page_title %}Detection rules{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h2>Detection rules &amp; scoring</h2>
+    <p>Rules produce investigative indicators with an explanation, a confidence and recommended next steps. They never assert a verdict. Changes apply to the next pipeline run.</p>
+  </div>
+  <button class="btn" id="refreshRules"><i data-lucide="refresh-cw"></i> Refresh</button>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <h3>Detection rules</h3>
+    <span class="sub" id="ruleCount">—</span>
+  </div>
+  <div class="table-wrap" style="border:0;border-radius:0">
+    <table class="data">
+      <thead><tr><th>Key</th><th>Name</th><th>Category</th><th>Severity</th><th class="num">Confidence</th><th>Required artifacts</th><th>Enabled</th><th></th></tr></thead>
+      <tbody id="rulesBody"><tr><td colspan="8" class="loading-row"><span class="spinner"></span> Loading rules…</td></tr></tbody>
+    </table>
+  </div>
+</div>
+
+<div class="card mt-16">
+  <div class="card-header">
+    <h3>Threat scoring weights</h3>
+    <div class="toolbar">
+      <button class="btn btn-sm" id="resetWeights"><i data-lucide="rotate-ccw"></i> Reset defaults</button>
+      <button class="btn btn-sm btn-primary" id="saveWeights"><i data-lucide="save"></i> Save weights</button>
+    </div>
+  </div>
+  <div class="card-body">
+    <div class="note amber mb-16">Weights are multiplied into the explainable threat score. Each value must be between 0 and 1. The uncertainty penalty is subtracted.</div>
+    <form id="weightsForm">
+      <div class="form-grid" id="weightsGrid">
+        <div class="loading-row"><span class="spinner"></span> Loading weights…</div>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/admin_rules.js"></script>
+{% endblock %}
