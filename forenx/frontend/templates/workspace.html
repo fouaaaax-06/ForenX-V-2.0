@@ -1,0 +1,433 @@
+{% extends "base.html" %}
+{% block title %}{{ investigation.case_id }} · Workspace{% endblock %}
+{% block page_title %}<span class="mono" style="font-size:12px;color:var(--text-muted)">{{ investigation.case_id }}</span> · Investigation workspace{% endblock %}
+
+{% block content %}
+<div id="workspace" {% if can_write %}data-can-write="1"{% endif %}>
+  <div class="card case-header">
+    <div class="case-top">
+      <div class="grow">
+        <div class="case-id">{{ investigation.case_id }}</div>
+        <h2>{{ investigation.name }}</h2>
+        <p>{{ investigation.description or "No case description recorded." }}</p>
+      </div>
+      <div class="case-actions">
+        <button class="btn btn-primary" id="runPipelineBtn"><i data-lucide="play"></i> Run analysis</button>
+        <button class="btn" id="generateReportBtn"><i data-lucide="file-plus-2"></i> Generate report</button>
+        <button class="btn" id="closeCaseBtn"><i data-lucide="lock"></i> Close case</button>
+      </div>
+    </div>
+    <div class="case-meta">
+      <div class="item"><div class="k">Status</div><div class="v" id="caseStatusValue">{{ investigation.status }}</div></div>
+      <div class="item"><div class="k">Severity</div><div class="v" id="caseSeverityValue">{{ investigation.severity }}</div></div>
+      <div class="item"><div class="k">Threat score</div><div class="v" id="caseThreatValue">—</div></div>
+      <div class="item"><div class="k">Investigator</div><div class="v">{{ investigation.investigator or investigation.investigator_username or "—" }}</div></div>
+      <div class="item"><div class="k">Evidence</div><div class="v" id="caseEvidenceValue">{{ investigation.evidence_count }}</div></div>
+      <div class="item"><div class="k">Findings</div><div class="v" id="caseFindingValue">{{ investigation.finding_count }}</div></div>
+      <div class="item"><div class="k">Updated</div><div class="v">{{ investigation.updated_at[:16].replace('T',' ') if investigation.updated_at else '—' }}</div></div>
+    </div>
+  </div>
+
+  <nav class="tabs" id="workspaceTabs" aria-label="Workspace sections">
+    <button class="tab active" data-tab="overview"><i data-lucide="gauge"></i> Overview</button>
+    <button class="tab" data-tab="evidence"><i data-lucide="hard-drive"></i> Evidence</button>
+    <button class="tab" data-tab="custody"><i data-lucide="link-2"></i> Custody</button>
+    <button class="tab" data-tab="pipeline"><i data-lucide="workflow"></i> Pipeline</button>
+    <button class="tab" data-tab="artifacts"><i data-lucide="boxes"></i> Artifacts</button>
+    <button class="tab" data-tab="timeline"><i data-lucide="clock"></i> Timeline</button>
+    <button class="tab" data-tab="graph"><i data-lucide="share-2"></i> Relationships</button>
+    <button class="tab" data-tab="matrix"><i data-lucide="grid-3x3"></i> Matrix</button>
+    <button class="tab" data-tab="findings"><i data-lucide="shield-alert"></i> Findings</button>
+    <button class="tab" data-tab="threat"><i data-lucide="activity"></i> Threat score</button>
+    <button class="tab" data-tab="hypotheses"><i data-lucide="git-branch"></i> Hypotheses</button>
+    <button class="tab" data-tab="aes"><i data-lucide="key-round"></i> AES lab</button>
+    <button class="tab" data-tab="reports"><i data-lucide="file-text"></i> Reports</button>
+    <button class="tab" data-tab="activity"><i data-lucide="history"></i> Activity</button>
+    <button class="tab" data-tab="notes"><i data-lucide="notebook-pen"></i> Case notes</button>
+    <button class="tab" data-tab="export"><i data-lucide="download"></i> Export</button>
+  </nav>
+
+  <!-- 1. Overview -->
+  <section class="tab-panel active" data-panel="overview">
+    <div class="stat-grid" id="overviewStats">
+      <div class="stat"><div class="label">Evidence</div><div class="value">—</div><div class="hint">Loading…</div></div>
+    </div>
+    <div class="grid-2 mt-16">
+      <div class="card">
+        <div class="card-header"><h3>Latest analysis run</h3><span class="sub" id="overviewRunTime"></span></div>
+        <div class="card-body" id="overviewRun"><div class="loading-row"><span class="spinner"></span> Loading run…</div></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><h3>Evidence integrity</h3><span class="sub">SHA-256</span></div>
+        <div class="card-body" id="overviewIntegrity"><div class="loading-row"><span class="spinner"></span> Loading…</div></div>
+      </div>
+    </div>
+    <div class="card mt-16">
+      <div class="card-header"><h3>Recent timeline events</h3><button class="btn btn-sm" data-goto-tab="timeline">Open timeline</button></div>
+      <div class="card-body" id="overviewTimeline"><div class="loading-row"><span class="spinner"></span> Loading…</div></div>
+    </div>
+  </section>
+
+  <!-- 2. Evidence -->
+  <section class="tab-panel" data-panel="evidence">
+    <div class="card">
+      <div class="card-header">
+        <h3>Import evidence</h3>
+        <span class="sub">Originals stay read-only. Windows memory images are parsed offline with Volatility 3 during pipeline runs.</span>
+      </div>
+      <div class="card-body">
+        <form id="evidenceForm">
+          <div class="form-grid">
+            <div class="field full">
+              <label for="evidenceFile">Evidence file *</label>
+              <input type="file" id="evidenceFile" name="file" required>
+              <span class="hint">Windows memory: .raw/.mem/.vmem/.dmp (offline pslist/netscan). Disk images are retained for custody; analyze them in Autopsy and import its CSV/JSON export. Other supported formats: JSON, CSV, TXT, LOG, ZIP, XML, INI, CFG, CONF.</span>
+            </div>
+            <div class="field">
+              <label for="evidenceCategory">Source category *</label>
+              <select id="evidenceCategory" name="source_category">
+                <option value="generic_json">Canonical JSON</option>
+                <option value="memory">Memory (Windows image or Volatility 3 export)</option>
+                <option value="disk">Disk (Autopsy / TSK export; raw image retained)</option>
+                <option value="browser">Browser</option>
+                <option value="wifi">Wi-Fi</option>
+                <option value="router">Router</option>
+                <option value="firewall">Firewall</option>
+                <option value="aes">AES laboratory reference</option>
+                <option value="csv">CSV</option>
+                <option value="text">Text log</option>
+                <option value="archive">Archive</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="evidenceOwner">Evidence owner</label>
+              <input type="text" id="evidenceOwner" name="evidence_owner" placeholder="Optional">
+            </div>
+            <div class="field">
+              <label for="evidenceAcquired">Acquisition timestamp</label>
+              <input type="datetime-local" id="evidenceAcquired" name="acquisition_timestamp">
+            </div>
+            <div class="field">
+              <label for="evidenceReference">Reference SHA-256</label>
+              <input type="text" id="evidenceReference" name="reference_sha256" maxlength="64" placeholder="Optional 64-character digest">
+            </div>
+            <div class="field full">
+              <label for="evidenceDescription">Description</label>
+              <textarea id="evidenceDescription" name="description" placeholder="Where the evidence came from and how it was acquired."></textarea>
+            </div>
+            <div class="field full">
+              <label class="checkbox"><input type="checkbox" id="evidenceSynthetic" name="synthetic"> Mark as synthetic laboratory data</label>
+            </div>
+          </div>
+          <div class="form-actions">
+            <button type="reset" class="btn">Reset</button>
+            <button type="submit" class="btn btn-primary" id="evidenceSubmit"><i data-lucide="upload"></i> Import evidence</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="card mt-16">
+      <div class="card-header">
+        <h3>Evidence inventory</h3>
+        <div class="toolbar">
+          <button class="btn btn-sm" id="refreshEvidence"><i data-lucide="refresh-cw"></i> Refresh</button>
+        </div>
+      </div>
+      <div class="table-wrap" style="border:0;border-radius:0">
+        <table class="data">
+          <thead><tr><th>Evidence</th><th>File</th><th>Category</th><th>Size</th><th>Hash status</th><th>Analysis</th><th>Synthetic</th><th></th></tr></thead>
+          <tbody id="evidenceTableBody"><tr><td colspan="8" class="loading-row"><span class="spinner"></span> Loading evidence…</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. Custody -->
+  <section class="tab-panel" data-panel="custody">
+    <div class="card">
+      <div class="card-header">
+        <h3>Chain of custody</h3>
+        <div class="toolbar">
+          <button class="btn btn-sm" id="verifyCustody"><i data-lucide="shield-check"></i> Verify chain</button>
+          <button class="btn btn-sm" id="exportCustodyJson"><i data-lucide="file-json"></i> JSON</button>
+          <button class="btn btn-sm" id="exportCustodyCsv"><i data-lucide="file-spreadsheet"></i> CSV</button>
+        </div>
+      </div>
+      <div class="card-body" id="custodyVerify"><div class="note">Each record hash covers the previous hash and the record payload. Tampering invalidates the chain.</div></div>
+      <div class="table-wrap" style="border:0;border-radius:0">
+        <table class="data">
+          <thead><tr><th>#</th><th>Timestamp</th><th>Actor</th><th>Action</th><th>Evidence</th><th>Description</th><th>Record hash</th></tr></thead>
+          <tbody id="custodyTableBody"><tr><td colspan="7" class="loading-row"><span class="spinner"></span> Loading custody…</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. Pipeline -->
+  <section class="tab-panel" data-panel="pipeline">
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-header"><h3>Run the seven-stage pipeline</h3></div>
+        <div class="card-body">
+          <form id="pipelineForm">
+            <div class="field">
+              <label for="pipelineEvidence">Evidence selection</label>
+              <select id="pipelineEvidence" multiple size="6"></select>
+              <span class="hint">Leave empty to analyse every non-archived evidence source.</span>
+            </div>
+            <div class="form-grid mt-16">
+              <div class="field">
+                <label for="pipelineWindow">Correlation window (seconds)</label>
+                <input type="number" id="pipelineWindow" min="10" max="86400" value="300">
+              </div>
+              <div class="field">
+                <label for="pipelineConfidence">Minimum relationship confidence</label>
+                <input type="number" id="pipelineConfidence" min="0" max="1" step="0.05" value="0.35">
+              </div>
+            </div>
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary" id="pipelineSubmit"><i data-lucide="play"></i> Run pipeline</button>
+            </div>
+          </form>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header"><h3>Last run</h3><span class="sub" id="pipelineStatus"></span></div>
+        <div class="card-body" id="pipelineStages"><div class="muted">No run in this session.</div></div>
+      </div>
+    </div>
+    <div class="card mt-16">
+      <div class="card-header"><h3>Analysis history</h3></div>
+      <div class="table-wrap" style="border:0;border-radius:0">
+        <table class="data">
+          <thead><tr><th>Run</th><th>Status</th><th>Triggered by</th><th>Started</th><th>Finished</th><th>Stats</th><th>Error</th></tr></thead>
+          <tbody id="runsTableBody"><tr><td colspan="7" class="loading-row"><span class="spinner"></span> Loading runs…</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. Artifacts -->
+  <section class="tab-panel" data-panel="artifacts">
+    <div class="card">
+      <div class="card-header">
+        <div class="toolbar grow">
+          <div class="field"><label for="artifactSearch">Search</label><input type="search" id="artifactSearch" placeholder="process, path, domain, IP, user"></div>
+          <div class="field"><label for="artifactType">Type</label><input type="text" id="artifactType" placeholder="process, file, network_connection…"></div>
+          <div class="field"><label for="artifactSuspicious">Suspicion</label>
+            <select id="artifactSuspicious"><option value="">All</option><option value="true">Suspicious only</option><option value="false">Not flagged</option></select>
+          </div>
+        </div>
+        <button class="btn btn-sm" id="exportArtifacts"><i data-lucide="download"></i> CSV</button>
+      </div>
+      <div class="table-wrap" style="border:0;border-radius:0">
+        <table class="data">
+          <thead><tr><th>Artifact</th><th>Time (UTC)</th><th>Type</th><th>Process / file / endpoint</th><th>Source</th><th>Confidence</th><th></th></tr></thead>
+          <tbody id="artifactsTableBody"><tr><td colspan="7" class="loading-row"><span class="spinner"></span> Loading artifacts…</td></tr></tbody>
+        </table>
+      </div>
+      <div class="pagination" id="artifactPagination"></div>
+    </div>
+  </section>
+
+  <!-- 6. Timeline -->
+  <section class="tab-panel" data-panel="timeline">
+    <div class="card">
+      <div class="card-header">
+        <div class="toolbar grow">
+          <div class="field"><label for="timelineSearch">Search</label><input type="search" id="timelineSearch" placeholder="event title or description"></div>
+          <div class="field"><label for="timelineSeverity">Severity</label>
+            <select id="timelineSeverity"><option value="">All</option><option value="critical">Critical</option><option value="high">High</option><option value="medium">Medium</option><option value="low">Low</option><option value="informational">Informational</option></select>
+          </div>
+        </div>
+        <button class="btn btn-sm" id="exportTimeline"><i data-lucide="download"></i> CSV</button>
+      </div>
+      <div class="card-body" id="timelineList"><div class="loading-row"><span class="spinner"></span> Loading timeline…</div></div>
+    </div>
+  </section>
+
+  <!-- 7. Graph -->
+  <section class="tab-panel" data-panel="graph">
+    <div class="graph-layout">
+      <div class="card">
+        <div class="card-header"><h3>Artifact relationship graph</h3><span class="sub" id="graphStats">—</span></div>
+        <div id="cyGraph"></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><h3>Legend &amp; details</h3></div>
+        <div class="card-body">
+          <div class="graph-legend">
+            <div class="legend-row"><span class="legend-swatch" style="background:#ff2d55"></span> Suspicious artifact</div>
+            <div class="legend-row"><span class="legend-swatch" style="background:#38bdf8"></span> Process</div>
+            <div class="legend-row"><span class="legend-swatch" style="background:#a78bfa"></span> File / download</div>
+            <div class="legend-row"><span class="legend-swatch" style="background:#22c55e"></span> Network / browser</div>
+            <div class="legend-row"><span class="legend-swatch" style="background:#f59e0b"></span> Router / Wi-Fi</div>
+          </div>
+          <div class="mt-16" id="graphDetails"><div class="muted">Select a node or edge to inspect its provenance.</div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 8. Matrix -->
+  <section class="tab-panel" data-panel="matrix">
+    <div class="card">
+      <div class="card-header"><h3>Correlation matrix</h3><span class="sub">Time-ordered events, processes and detections</span></div>
+      <div class="table-wrap" style="border:0;border-radius:0">
+        <table class="data">
+          <thead><tr><th>Time (UTC)</th><th>Event</th><th>Process</th><th>Detection</th><th>Confidence</th></tr></thead>
+          <tbody id="matrixTableBody"><tr><td colspan="5" class="loading-row"><span class="spinner"></span> Loading matrix…</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- 9. Findings -->
+  <section class="tab-panel" data-panel="findings">
+    <div class="card">
+      <div class="card-header">
+        <h3>Detection findings</h3>
+        <div class="toolbar">
+          <button class="btn btn-sm" id="refreshFindings"><i data-lucide="refresh-cw"></i> Refresh</button>
+          <button class="btn btn-sm" id="exportFindings"><i data-lucide="download"></i> CSV</button>
+        </div>
+      </div>
+      <div class="card-body" id="findingsList"><div class="loading-row"><span class="spinner"></span> Loading findings…</div></div>
+    </div>
+  </section>
+
+  <!-- 10. Threat -->
+  <section class="tab-panel" data-panel="threat">
+    <div class="card">
+      <div class="card-header"><h3>Explainable threat assessment</h3><span class="sub">Not proof of compromise</span></div>
+      <div class="card-body" id="threatContent"><div class="loading-row"><span class="spinner"></span> Loading threat score…</div></div>
+    </div>
+  </section>
+
+  <!-- 11. Hypotheses -->
+  <section class="tab-panel" data-panel="hypotheses">
+    <div class="card">
+      <div class="card-header">
+        <h3>Competing hypotheses</h3>
+        <button class="btn btn-sm btn-primary" id="newHypothesisBtn"><i data-lucide="plus"></i> Add hypothesis</button>
+      </div>
+      <div class="card-body" id="hypothesisList"><div class="loading-row"><span class="spinner"></span> Loading hypotheses…</div></div>
+    </div>
+  </section>
+
+  <!-- 12. AES -->
+  <section class="tab-panel" data-panel="aes">
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-header"><h3>Validate a candidate key</h3><span class="sub">Laboratory reference only</span></div>
+        <div class="card-body">
+          <div class="note amber mb-16">Keys are never stored. Only a masked value and SHA-256 fingerprint are retained. Use artificial laboratory data only.</div>
+          <form id="aesForm">
+            <div class="form-grid">
+              <div class="field"><label for="aesCandidate">Candidate ID</label><input type="text" id="aesCandidate" value="CAND-MANUAL-001"></div>
+              <div class="field"><label for="aesMode">Mode</label>
+                <select id="aesMode"><option>CBC</option><option>CFB</option><option>OFB</option><option>ECB</option><option>GCM</option></select>
+              </div>
+              <div class="field full"><label for="aesKey">Candidate key (hex/base64/utf8)</label><input type="text" id="aesKey" autocomplete="off" spellcheck="false" placeholder="00112233445566778899aabbccddeeff"></div>
+              <div class="field"><label for="aesKeyEncoding">Key encoding</label><select id="aesKeyEncoding"><option>hex</option><option>base64</option><option>utf8</option></select></div>
+              <div class="field"><label for="aesIv">IV / nonce</label><input type="text" id="aesIv" autocomplete="off" spellcheck="false" placeholder="Optional for ECB"></div>
+              <div class="field full"><label for="aesPlaintext">Known plaintext</label><textarea id="aesPlaintext" placeholder="Artificial laboratory plaintext"></textarea></div>
+              <div class="field full"><label for="aesCiphertext">Known ciphertext</label><textarea id="aesCiphertext" placeholder="Hex ciphertext"></textarea></div>
+            </div>
+            <div class="form-actions"><button type="submit" class="btn btn-primary" id="aesSubmit"><i data-lucide="key-round"></i> Validate candidate</button></div>
+          </form>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header"><h3>Validation results</h3></div>
+        <div class="card-body" id="aesList"><div class="loading-row"><span class="spinner"></span> Loading validations…</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 13. Reports -->
+  <section class="tab-panel" data-panel="reports">
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-header"><h3>Generate a report</h3></div>
+        <div class="card-body">
+          <form id="reportForm">
+            <div class="form-grid">
+              <div class="field"><label for="reportFormat">Format</label>
+                <select id="reportFormat"><option value="pdf">PDF</option><option value="html">HTML</option><option value="json">JSON</option><option value="csv">CSV</option></select>
+              </div>
+              <div class="field"><label class="checkbox" style="margin-top:26px"><input type="checkbox" id="reportFullTimeline"> Include full timeline</label></div>
+              <div class="field full"><label for="reportConclusion">Conclusion (optional)</label><textarea id="reportConclusion" placeholder="Investigator conclusion; leave empty to use the case conclusion."></textarea></div>
+              <div class="field full"><label for="reportRecommendations">Additional recommendations</label><textarea id="reportRecommendations"></textarea></div>
+              <div class="field full"><label for="reportLimitations">Additional limitations</label><textarea id="reportLimitations"></textarea></div>
+            </div>
+            <div class="form-actions"><button type="submit" class="btn btn-primary" id="reportSubmit"><i data-lucide="file-text"></i> Generate report</button></div>
+          </form>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header"><h3>Generated reports</h3></div>
+        <div class="table-wrap" style="border:0;border-radius:0">
+          <table class="data">
+            <thead><tr><th>Report</th><th>Format</th><th>Generated by</th><th>Size</th><th>SHA-256</th><th></th></tr></thead>
+            <tbody id="reportsTableBody"><tr><td colspan="6" class="loading-row"><span class="spinner"></span> Loading reports…</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 14. Activity -->
+  <section class="tab-panel" data-panel="activity">
+    <div class="card">
+      <div class="card-header"><h3>Case activity</h3><span class="sub">Custody and analysis runs</span></div>
+      <div class="card-body" id="activityContent"><div class="loading-row"><span class="spinner"></span> Loading activity…</div></div>
+    </div>
+  </section>
+
+  <!-- 15. Notes -->
+  <section class="tab-panel" data-panel="notes">
+    <div class="card">
+      <div class="card-header"><h3>Case notes and conclusion</h3><span class="sub">Documented investigator judgement</span></div>
+      <div class="card-body">
+        <form id="caseNotesForm">
+          <div class="form-grid">
+            <div class="field full"><label for="notesDescription">Description</label><textarea id="notesDescription"></textarea></div>
+            <div class="field full"><label for="notesNotes">Working notes</label><textarea id="notesNotes"></textarea></div>
+            <div class="field full"><label for="notesConclusion">Conclusion</label><textarea id="notesConclusion" placeholder="State what the evidence supports and what remains uncertain."></textarea></div>
+            <div class="field"><label for="notesSeverity">Severity</label>
+              <select id="notesSeverity"><option value="informational">Informational</option><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option><option value="critical">Critical</option></select>
+            </div>
+            <div class="field"><label for="notesIncidentType">Incident type</label><input type="text" id="notesIncidentType" maxlength="80"></div>
+          </div>
+          <div class="form-actions"><button type="submit" class="btn btn-primary" id="notesSubmit"><i data-lucide="save"></i> Save case notes</button></div>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- 16. Export -->
+  <section class="tab-panel" data-panel="export">
+    <div class="card">
+      <div class="card-header"><h3>Export and interoperability</h3><span class="sub">Documented JSON schema: forenx.result.v1</span></div>
+      <div class="card-body">
+        <div class="toolbar">
+          <button class="btn" id="exportResultJson"><i data-lucide="file-json"></i> Full result JSON</button>
+          <button class="btn" id="exportArtifacts2"><i data-lucide="file-spreadsheet"></i> Artifacts CSV</button>
+          <button class="btn" id="exportTimeline2"><i data-lucide="file-spreadsheet"></i> Timeline CSV</button>
+          <button class="btn" id="exportFindings2"><i data-lucide="file-spreadsheet"></i> Findings CSV</button>
+          <button class="btn" id="exportCustody2"><i data-lucide="link-2"></i> Custody JSON</button>
+        </div>
+        <div class="note mt-16">Exports preserve provenance, original timestamps and integrity metadata. No secret key material is ever included.</div>
+        <pre class="code mt-16" id="exportPreview">Select “Full result JSON” to preview the documented result document here.</pre>
+      </div>
+    </div>
+  </section>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/vendor/cytoscape.min.js"></script>
+<script src="/static/js/workspace.js"></script>
+{% endblock %}

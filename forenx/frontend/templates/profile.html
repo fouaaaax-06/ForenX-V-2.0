@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block title %}Profile &amp; security{% endblock %}
+{% block page_title %}Profile &amp; security{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h2>Profile &amp; security</h2>
+    <p>Manage your display details and rotate your laboratory password. Password changes revoke all other sessions.</p>
+  </div>
+</div>
+
+<div class="grid-2">
+  <div class="card">
+    <div class="card-header"><h3>Account details</h3><span class="sub">{{ current_user.role }}</span></div>
+    <div class="card-body">
+      <form id="profileForm">
+        <div class="form-grid">
+          <div class="field">
+            <label for="profileUsername">Username</label>
+            <input type="text" id="profileUsername" value="{{ current_user.username }}" disabled>
+            <span class="hint">Usernames cannot be changed.</span>
+          </div>
+          <div class="field">
+            <label for="profileRole">Role</label>
+            <input type="text" id="profileRole" value="{{ current_user.role }}" disabled>
+          </div>
+          <div class="field">
+            <label for="profileFullName">Full name</label>
+            <input type="text" id="profileFullName" maxlength="160" value="{{ current_user.full_name or '' }}">
+          </div>
+          <div class="field">
+            <label for="profileEmail">Email</label>
+            <input type="email" id="profileEmail" maxlength="255" value="{{ current_user.email or '' }}">
+          </div>
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary" id="profileSubmit"><i data-lucide="save"></i> Save profile</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><h3>Change password</h3><span class="sub">Min. 10 characters</span></div>
+    <div class="card-body">
+      <div class="note amber mb-16">Use a strong, unique passphrase. All other active sessions are revoked on success.</div>
+      <form id="passwordForm">
+        <div class="form-grid">
+          <div class="field full">
+            <label for="currentPassword">Current password</label>
+            <input type="password" id="currentPassword" autocomplete="current-password" required>
+          </div>
+          <div class="field full">
+            <label for="newPassword">New password</label>
+            <input type="password" id="newPassword" autocomplete="new-password" minlength="10" required>
+          </div>
+          <div class="field full">
+            <label for="confirmPassword">Confirm new password</label>
+            <input type="password" id="confirmPassword" autocomplete="new-password" minlength="10" required>
+          </div>
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary" id="passwordSubmit"><i data-lucide="key-round"></i> Change password</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<div class="card mt-16">
+  <div class="card-header"><h3>Session information</h3></div>
+  <div class="card-body">
+    <div class="kv">
+      <div>Account created</div><div>{{ current_user.created_at.isoformat() + 'Z' if current_user.created_at else '—' }}</div>
+      <div>Last sign-in</div><div>{{ current_user.last_login_at.isoformat() + 'Z' if current_user.last_login_at else '—' }}</div>
+      <div>Account status</div><div>{% if current_user.is_active %}<span class="badge low">active</span>{% else %}<span class="badge high">disabled</span>{% endif %}</div>
+      <div>Write access</div><div>{% if current_user.can_write %}<span class="badge low">granted</span>{% else %}<span class="badge informational">read-only</span>{% endif %}</div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/profile.js"></script>
+{% endblock %}

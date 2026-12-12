@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Users &amp; roles{% endblock %}
+{% block page_title %}Users &amp; roles{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h2>Users &amp; roles</h2>
+    <p>Administrator accounts can manage users, roles and account status. Deactivating a user revokes every active session immediately.</p>
+  </div>
+  <button class="btn btn-primary" id="newUserBtn"><i data-lucide="user-plus"></i> New user</button>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <h3>Laboratory accounts</h3>
+    <span class="sub" id="userCount">—</span>
+  </div>
+  <div class="table-wrap" style="border:0;border-radius:0">
+    <table class="data">
+      <thead>
+        <tr><th>Username</th><th>Full name</th><th>Email</th><th>Role</th><th>Status</th><th>Created</th><th>Last sign-in</th><th></th></tr>
+      </thead>
+      <tbody id="usersBody">
+        <tr><td colspan="8" class="loading-row"><span class="spinner"></span> Loading users…</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="note mt-16">
+  <strong>Role policy.</strong> Investigators can create and modify their own cases. Reviewers are read-only.
+  Administrators can modify any case and manage the platform. All actions are written to the audit trail.
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/admin_users.js"></script>
+{% endblock %}

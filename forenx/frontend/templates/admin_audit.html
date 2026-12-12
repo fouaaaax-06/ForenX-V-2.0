@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Audit trail{% endblock %}
+{% block page_title %}Audit trail{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h2>Audit trail</h2>
+    <p>Every authentication event, case change, evidence action and administrative operation is recorded with actor, target and source address.</p>
+  </div>
+  <button class="btn" id="refreshAudit"><i data-lucide="refresh-cw"></i> Refresh</button>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <div class="toolbar grow">
+      <div class="field"><label for="auditAction">Action contains</label><input type="search" id="auditAction" placeholder="e.g. evidence.import"></div>
+      <div class="field"><label for="auditUsername">Username</label><input type="search" id="auditUsername" placeholder="e.g. investigator"></div>
+      <div class="field"><label for="auditTarget">Target type</label>
+        <select id="auditTarget">
+          <option value="">All targets</option>
+          <option value="user">user</option>
+          <option value="investigation">investigation</option>
+          <option value="evidence">evidence</option>
+          <option value="finding">finding</option>
+          <option value="timeline_event">timeline_event</option>
+          <option value="detection_rule">detection_rule</option>
+          <option value="report">report</option>
+          <option value="settings">settings</option>
+        </select>
+      </div>
+      <div class="field"><label for="auditPageSize">Page size</label>
+        <select id="auditPageSize"><option>25</option><option selected>50</option><option>100</option><option>200</option></select>
+      </div>
+    </div>
+  </div>
+  <div class="table-wrap" style="border:0;border-radius:0">
+    <table class="data">
+      <thead><tr><th>Time (UTC)</th><th>Actor</th><th>Action</th><th>Target</th><th>Details</th><th>Source</th></tr></thead>
+      <tbody id="auditBody"><tr><td colspan="6" class="loading-row"><span class="spinner"></span> Loading audit records…</td></tr></tbody>
+    </table>
+  </div>
+  <div class="pagination" id="auditPagination"></div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/admin_audit.js"></script>
+{% endblock %}
