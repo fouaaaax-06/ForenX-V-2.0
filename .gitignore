@@ -1,0 +1,9 @@
+.env
+instance/
+storage/
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+venv/
+project_structure.txt

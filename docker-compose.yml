@@ -1,0 +1,39 @@
+version: "3.9"
+
+services:
+  forenx:
+    build: .
+    image: forenx:1.0.0
+    container_name: forenx
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    environment:
+      FORENX_ENV: production
+      FORENX_INSTANCE_DIR: /app/instance
+      FORENX_STORAGE_DIR: /app/storage
+      # SQLite default; switch to PostgreSQL by setting DATABASE_URL and adding the db service:
+      # DATABASE_URL: postgresql+psycopg://forenx:forenx@db:5432/forenx
+      # FORENX_SECRET_KEY: ${FORENX_SECRET_KEY}   # set a strong secret in production
+      # FORENX_COOKIE_SECURE: "1"                 # serve over HTTPS
+      # FORENX_ADMIN_PASSWORD: ${FORENX_ADMIN_PASSWORD}
+    volumes:
+      - forenx-instance:/app/instance
+      - forenx-storage:/app/storage
+    # Production seeds only built-in rules, NOT demo accounts.
+    # Create an admin explicitly. See docs/INSTALLATION.md.
+
+  # Optional PostgreSQL backend. Uncomment and set DATABASE_URL above.
+  # db:
+  #   image: postgres:16-alpine
+  #   environment:
+  #     POSTGRES_DB: forenx
+  #     POSTGRES_USER: forenx
+  #     POSTGRES_PASSWORD: forenx
+  #   volumes:
+  #     - forenx-pg:/var/lib/postgresql/data
+
+volumes:
+  forenx-instance:
+  forenx-storage:
+  # forenx-pg:
