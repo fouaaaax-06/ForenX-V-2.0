@@ -1,0 +1,88 @@
+{
+  "schema": "volatility3",
+  "source": "synthetic-volatility3-export",
+  "timezone": "UTC",
+  "case_id": "FX-LAB-001",
+  "processes": [
+    {
+      "ImageFileName": "winword.exe",
+      "PID": 4100,
+      "PPID": 1204,
+      "CreateTime": "2026-03-14T09:01:10Z",
+      "UserName": "LAB\\analyst",
+      "Path": "C:\\Program Files\\Microsoft Office\\root\\Office16\\WINWORD.EXE",
+      "CommandLine": "\"C:\\Program Files\\Microsoft Office\\root\\Office16\\WINWORD.EXE\" /n \"C:\\Users\\analyst\\Documents\\invoice_Q1.docx\""
+    },
+    {
+      "ImageFileName": "powershell.exe",
+      "PID": 4212,
+      "PPID": 4100,
+      "CreateTime": "2026-03-14T09:01:48Z",
+      "UserName": "LAB\\analyst",
+      "Path": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+      "CommandLine": "powershell.exe -nop -w hidden -enc SQBFAFgAIAAoAE4AZQB3AC0ATwBiAGoAZQBjAHQAIABOAGUAdAAuAFcAZQBiAEMAbABpAGUAbgB0ACkA"
+    },
+    {
+      "ImageFileName": "chrome.exe",
+      "PID": 3004,
+      "PPID": 1288,
+      "CreateTime": "2026-03-14T08:55:02Z",
+      "UserName": "LAB\\analyst",
+      "Path": "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
+      "CommandLine": "chrome.exe --profile-directory=Default"
+    },
+    {
+      "ImageFileName": "invoice_update.exe",
+      "PID": 4380,
+      "PPID": 4212,
+      "CreateTime": "2026-03-14T09:02:15Z",
+      "UserName": "LAB\\analyst",
+      "Path": "C:\\Users\\analyst\\Downloads\\invoice_update.exe",
+      "CommandLine": "C:\\Users\\analyst\\Downloads\\invoice_update.exe /silent"
+    },
+    {
+      "ImageFileName": "mimikatz.exe",
+      "PID": 4410,
+      "PPID": 4212,
+      "CreateTime": "2026-03-14T09:03:02Z",
+      "UserName": "LAB\\analyst",
+      "Path": "C:\\Windows\\Temp\\mimikatz.exe",
+      "CommandLine": "C:\\Windows\\Temp\\mimikatz.exe privilege::debug sekurlsa::logonpasswords exit"
+    }
+  ],
+  "connections": [
+    {
+      "RemoteAddress": "203.0.113.45",
+      "RemotePort": 4444,
+      "LocalAddress": "10.10.20.15",
+      "LocalPort": 51544,
+      "PID": 4380,
+      "Process": "invoice_update.exe",
+      "State": "ESTABLISHED",
+      "Proto": "TCP",
+      "Time": "2026-03-14T09:02:40Z"
+    },
+    {
+      "RemoteAddress": "198.51.100.23",
+      "RemotePort": 80,
+      "LocalAddress": "10.10.20.15",
+      "LocalPort": 51412,
+      "PID": 3004,
+      "Process": "chrome.exe",
+      "State": "ESTABLISHED",
+      "Proto": "TCP",
+      "Time": "2026-03-14T08:57:20Z"
+    },
+    {
+      "RemoteAddress": "203.0.113.99",
+      "RemotePort": 443,
+      "LocalAddress": "10.10.20.15",
+      "LocalPort": 51600,
+      "PID": 4212,
+      "Process": "powershell.exe",
+      "State": "ESTABLISHED",
+      "Proto": "TCP",
+      "Time": "2026-03-14T09:03:30Z"
+    }
+  ]
+}
